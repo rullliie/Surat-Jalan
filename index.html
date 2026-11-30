@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surat Jalan Generator — Creator Center ID</title>
+<style>
+  :root{--ink:#172033;--muted:#667085;--line:#e5e7eb;--bg:#f5f7fb;--brand:#6557d9;--brand2:#8a7df0;--green:#16a34a;--red:#dc3545}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink)}
+  .app{max-width:1120px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}
+  h1{font-size:26px;margin:0 0 8px;letter-spacing:-.5px}.subtitle{color:var(--muted);margin:0;font-size:14px;line-height:1.5}.pill{font-size:12px;background:#eceaff;color:#5142bc;padding:8px 11px;border-radius:999px;font-weight:700;white-space:nowrap}
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #17203306}.form-panel{padding:20px;position:sticky;top:16px}.panel-title{font-size:16px;margin:0 0 18px}.field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:700;color:#394150;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid #d9deea;border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;outline:none;background:white}.field input:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #6557d91a}.field textarea{min-height:92px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:11px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}.btn:hover{transform:translateY(-1px)}.primary{background:var(--brand);color:white;width:100%}.secondary{background:#f0efff;color:#5546c2}.ghost{background:#fff;border:1px solid var(--line);color:#344054}.danger{background:#fff1f2;color:#c62836}.form-actions{display:flex;gap:8px}.form-actions .btn{flex:1}.helper{font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .list-panel{padding:20px;min-height:520px}.list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}.list-head h2{margin:0;font-size:16px}.count{font-size:12px;color:var(--muted);background:#f1f3f7;border-radius:20px;padding:5px 9px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar .btn{padding:9px 11px}.empty{padding:58px 20px;text-align:center;color:var(--muted)}.empty .icon{font-size:32px;margin-bottom:10px}.empty strong{display:block;color:#344054;margin-bottom:5px}
+  .recipient{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #eef0f4;align-items:flex-start}.recipient:last-child{border-bottom:0}.avatar{width:36px;height:36px;display:grid;place-items:center;background:#f0efff;color:#5849c4;border-radius:10px;font-weight:800;font-size:12px;flex:none}.rec-main{flex:1;min-width:0}.rec-name{font-weight:750;font-size:14px;margin-bottom:3px}.rec-meta{font-size:12px;color:var(--muted);line-height:1.55;word-break:break-word}.rec-actions{display:flex;gap:5px}.icon-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 8px;cursor:pointer;color:#667085;font-size:12px}.icon-btn:hover{background:#f8f9fb}
+  .status{margin-top:12px;font-size:12px;color:var(--green);min-height:16px}.modal-bg{position:fixed;inset:0;background:#10182866;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal{background:#fff;width:min(520px,100%);border-radius:16px;padding:20px}.modal h3{margin:0 0 15px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+  /* Printable shipment note */
+  #printArea{display:none}.shipping-sheet{width:100%;min-height:9.5in;border:1px solid #aaa;margin:0 auto;padding:20px 22px;position:relative;color:#111;font-family:Arial,sans-serif;break-after:page;page-break-after:always}.shipping-sheet:last-child{break-after:auto;page-break-after:auto}.ship-top{display:flex;justify-content:space-between;border-bottom:1px solid #999;padding-bottom:12px;align-items:center}.ship-title{font-weight:bold;font-size:18px;letter-spacing:.4px}.ship-order{font-size:12px;margin:17px 0}.ship-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px}.ship-label{font-size:12px;color:#333;margin-bottom:8px}.ship-name{font-size:16px;font-weight:bold;margin-bottom:8px}.ship-info{font-size:13px;line-height:1.55;white-space:pre-line}.ship-bottom{position:absolute;left:22px;right:22px;bottom:18px;border-top:1px dashed #999;padding-top:14px;display:flex;justify-content:space-between;font-size:12px}.courier{font-size:22px;font-weight:900;font-style:italic;color:#214d9c}.ship-footer{font-size:11px;color:#555;margin-top:14px}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}.form-panel{position:static}.top{flex-direction:column}.list-panel{min-height:0}}
+  @media print{body{background:#fff}.app,.modal-bg{display:none!important}#printArea{display:block!important}.shipping-sheet{width:auto;min-height:9.5in;margin:0;border:1px solid #aaa;padding:20px 22px}.ship-bottom{position:absolute}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div><h1>Surat Jalan Generator</h1><p class="subtitle">Kumpulkan data penerima dalam satu daftar, lalu generate surat jalan sekaligus.</p></div><span class="pill">CREATOR CENTER ID</span></header>
+  <div class="layout">
+    <section class="panel form-panel">
+      <h2 class="panel-title" id="formTitle">Tambah penerima</h2>
+      <form id="recipientForm">
+        <input type="hidden" id="editId">
+        <div class="field"><label for="name">Nama lengkap *</label><input id="name" required placeholder="Nama penerima" autocomplete="name"></div>
+        <div class="field"><label for="wa">No. WhatsApp *</label><input id="wa" required type="tel" placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
+        <div class="field"><label for="address">Alamat lengkap *</label><textarea id="address" required placeholder="Nama jalan, nomor, RT/RW, kelurahan, kecamatan, kota, kode pos"></textarea></div>
+        <div class="form-actions"><button class="btn primary" id="saveBtn" type="submit">+ Tambahkan ke daftar</button><button class="btn ghost" id="cancelEdit" type="button" style="display:none">Batal</button></div>
+        <p class="helper">Data disimpan di browser perangkat ini. Tidak dikirim ke server.</p>
+      </form>
+    </section>
+    <section class="panel list-panel">
+      <div class="list-head"><h2>Daftar penerima <span class="count" id="count">0 orang</span></h2><div class="toolbar"><button class="btn secondary" id="exportBtn">Export CSV</button><button class="btn secondary" id="printBtn">Generate & Print</button><button class="btn danger" id="clearBtn">Kosongkan</button></div></div>
+      <div id="list"><div class="empty"><div class="icon">📦</div><strong>Belum ada penerima</strong>Isi form di sebelah kiri, lalu klik tambah.</div></div>
+      <div class="status" id="status"></div>
+    </section>
+  </div>
+</div>
+<div id="printArea"></div>
+<div class="modal-bg" id="confirmModal"><div class="modal"><h3>Hapus semua data?</h3><p>Semua penerima dalam daftar akan dihapus dari browser ini.</p><div class="modal-actions"><button class="btn ghost" id="noClear">Batal</button><button class="btn danger" id="yesClear">Ya, hapus semua</button></div></div></div>
+<script>
+(() => {
+  const STORAGE_KEY='ccid_suratjalan_recipients_v1';
+  let recipients=load();
+  const $=id=>document.getElementById(id);
+  function load(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch{return []}}
+  function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(recipients));render()}
+  function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  function initials(name){return (name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('')).toUpperCase()||'?'}
+  function render(){ $('count').textContent=`${recipients.length} orang`;
+    if(!recipients.length){$('list').innerHTML='<div class="empty"><div class="icon">📦</div><strong>Belum ada penerima</strong>Isi form di sebelah kiri, lalu klik tambah.</div>';return}
+    $('list').innerHTML=recipients.map(r=>`<div class="recipient"><div class="avatar">${escapeHtml(initials(r.name))}</div><div class="rec-main"><div class="rec-name">${escapeHtml(r.name)}</div><div class="rec-meta">${escapeHtml(r.wa)}<br>${escapeHtml(r.address)}</div></div><div class="rec-actions"><button class="icon-btn" title="Edit" onclick="editRecipient('${r.id}')">Edit</button><button class="icon-btn" title="Hapus" onclick="deleteRecipient('${r.id}')">✕</button></div></div>`).join('');
+  }
+  $('recipientForm').addEventListener('submit',e=>{e.preventDefault();const id=$('editId').value;const data={name:$('name').value.trim(),wa:$('wa').value.trim(),address:$('address').value.trim()};if(id){recipients=recipients.map(r=>r.id===id?{...r,...data}:r);$('status').textContent='Data penerima berhasil diperbarui.'}else{recipients.push({id:crypto.randomUUID(),...data,createdAt:Date.now()});$('status').textContent='Penerima ditambahkan ke daftar.'}persist();resetForm()});
+  function resetForm(){$('recipientForm').reset();$('editId').value='';$('formTitle').textContent='Tambah penerima';$('saveBtn').textContent='+ Tambahkan ke daftar';$('cancelEdit').style.display='none'}
+  window.editRecipient=id=>{const r=recipients.find(x=>x.id===id);if(!r)return;$('editId').value=id;$('name').value=r.name;$('wa').value=r.wa;$('address').value=r.address;$('formTitle').textContent='Edit penerima';$('saveBtn').textContent='Simpan perubahan';$('cancelEdit').style.display='inline-block';window.scrollTo({top:0,behavior:'smooth'})};
+  window.deleteRecipient=id=>{if(!confirm('Hapus penerima ini dari daftar?'))return;recipients=recipients.filter(r=>r.id!==id);persist();$('status').textContent='Data penerima dihapus.'};
+  $('cancelEdit').onclick=resetForm;
+  $('clearBtn').onclick=()=>{if(!recipients.length)return;$('confirmModal').style.display='flex'};$('noClear').onclick=()=>{$('confirmModal').style.display='none'};$('yesClear').onclick=()=>{recipients=[];persist();$('confirmModal').style.display='none';$('status').textContent='Daftar dikosongkan.'};
+  $('exportBtn').onclick=()=>{if(!recipients.length){alert('Belum ada data untuk diexport.');return}const rows=[['Nama','No WhatsApp','Alamat'],...recipients.map(r=>[r.name,r.wa,r.address])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='data-penerima-creator-center.csv';a.click();URL.revokeObjectURL(a.href);$('status').textContent='CSV berhasil diunduh.'};
+  function orderId(index){const d=new Date();const date=`${String(d.getFullYear()).slice(-2)}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;return `${date}CCID${String(index+1).padStart(4,'0')}`}
+  function printSheets(){return recipients.map((r,i)=>`<section class="shipping-sheet"><div class="ship-top"><div class="ship-title">SURAT JALAN / SHIPPING LABEL</div><div class="courier">JNE <small style="font-size:10px">EXPRESS</small></div></div><div class="ship-order">Order ID: <b>${escapeHtml(orderId(i))}</b></div><div class="ship-grid"><div><div class="ship-label">Kepada:</div><div class="ship-name">${escapeHtml(r.name)}</div><div class="ship-info">${escapeHtml(r.address)}\nTelp: ${escapeHtml(r.wa)}</div></div><div><div class="ship-label">Dari:</div><div class="ship-name">CREATOR CENTER ID</div><div class="ship-info">CITRA ELOK RESIDENCE, Jalan Bukit No. 1, Cimanggis, Depok, Jawa Barat\nTelp: 6285179856507</div></div></div><div class="ship-bottom"><span>CREATOR CENTER ID — PENGIRIMAN</span><b>Total Produk: 1 pcs</b></div></section>`).join('')}
+  $('printBtn').onclick=()=>{if(!recipients.length){alert('Tambahkan penerima terlebih dahulu.');return}$('printArea').innerHTML=printSheets();window.print()};
+  render();
+})();
+</script>
+</body>
+</html>
