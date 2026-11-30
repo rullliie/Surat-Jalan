@@ -35,7 +35,7 @@
       </form>
     </section>
     <section class="panel list-panel">
-      <div class="list-head"><h2>Daftar penerima <span class="count" id="count">0 orang</span></h2><div class="toolbar"><button class="btn secondary" id="exportBtn">Export CSV</button><button class="btn secondary" id="printBtn">Generate & Print</button><button class="btn danger" id="clearBtn">Kosongkan</button></div></div>
+      <div class="list-head"><h2>Daftar penerima <span class="count" id="count">0 orang</span></h2><div class="toolbar"><button class="btn secondary" id="exportBtn">Export CSV</button><button class="btn secondary" id="printBtn">Generate PDF 10 × 15 cm</button><button class="btn danger" id="clearBtn">Kosongkan</button></div></div>
       <div id="list"><div class="empty"><div class="icon">📦</div><strong>Belum ada penerima</strong>Isi form di sebelah kiri, lalu klik tambah.</div></div>
       <div class="status" id="status"></div>
     </section>
@@ -43,6 +43,7 @@
 </div>
 <div id="printArea"></div>
 <div class="modal-bg" id="confirmModal"><div class="modal"><h3>Hapus semua data?</h3><p>Semua penerima dalam daftar akan dihapus dari browser ini.</p><div class="modal-actions"><button class="btn ghost" id="noClear">Batal</button><button class="btn danger" id="yesClear">Ya, hapus semua</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (() => {
   const STORAGE_KEY='ccid_suratjalan_recipients_v1';
@@ -64,8 +65,36 @@
   $('clearBtn').onclick=()=>{if(!recipients.length)return;$('confirmModal').style.display='flex'};$('noClear').onclick=()=>{$('confirmModal').style.display='none'};$('yesClear').onclick=()=>{recipients=[];persist();$('confirmModal').style.display='none';$('status').textContent='Daftar dikosongkan.'};
   $('exportBtn').onclick=()=>{if(!recipients.length){alert('Belum ada data untuk diexport.');return}const rows=[['Nama','No WhatsApp','Alamat'],...recipients.map(r=>[r.name,r.wa,r.address])];const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='data-penerima-creator-center.csv';a.click();URL.revokeObjectURL(a.href);$('status').textContent='CSV berhasil diunduh.'};
   function orderId(index){const d=new Date();const date=`${String(d.getFullYear()).slice(-2)}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;return `${date}CCID${String(index+1).padStart(4,'0')}`}
-  function printSheets(){return recipients.map((r,i)=>`<section class="shipping-sheet"><div class="ship-top"><div class="ship-title">SURAT JALAN / SHIPPING LABEL</div><div class="courier">JNE <small style="font-size:10px">EXPRESS</small></div></div><div class="ship-order">Order ID: <b>${escapeHtml(orderId(i))}</b></div><div class="ship-grid"><div><div class="ship-label">Kepada:</div><div class="ship-name">${escapeHtml(r.name)}</div><div class="ship-info">${escapeHtml(r.address)}\nTelp: ${escapeHtml(r.wa)}</div></div><div><div class="ship-label">Dari:</div><div class="ship-name">CREATOR CENTER ID</div><div class="ship-info">CITRA ELOK RESIDENCE, Jalan Bukit No. 1, Cimanggis, Depok, Jawa Barat\nTelp: 6285179856507</div></div></div><div class="ship-bottom"><span>CREATOR CENTER ID — PENGIRIMAN</span><b>Total Produk: 1 pcs</b></div></section>`).join('')}
-  $('printBtn').onclick=()=>{if(!recipients.length){alert('Tambahkan penerima terlebih dahulu.');return}$('printArea').innerHTML=printSheets();window.print()};
+  // Generate PDF with native 100 x 150 mm page size, independent from browser print paper presets.
+  function drawWrapped(doc,text,x,y,maxWidth,fontSize=10,lineGap=5){doc.setFontSize(fontSize);const lines=doc.splitTextToSize(String(text||''),maxWidth);doc.text(lines,x,y);return y+lines.length*lineGap}
+  function generatePDF(){
+    if(!recipients.length){alert('Tambahkan penerima terlebih dahulu.');return}
+    if(!window.jspdf||!window.jspdf.jsPDF){alert('Library PDF belum termuat. Pastikan internet aktif lalu coba lagi.');return}
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:[100,150],compress:true});
+    recipients.forEach((r,i)=>{
+      if(i>0)doc.addPage([100,150],'portrait');
+      const W=100,H=150,m=5,contentW=W-2*m;
+      doc.setDrawColor(150);doc.setLineWidth(.25);doc.rect(m,m,contentW,H-2*m);
+      doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('SURAT JALAN / SHIPPING LABEL',m+3,12);
+      doc.setFontSize(10);doc.setTextColor(35,75,150);doc.text('JNE EXPRESS',W-m-3,12,{align:'right'});
+      doc.setTextColor(0);doc.setDrawColor(130);doc.line(m+3,15,W-m-3,15);
+      doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text('Order ID:',m+3,21);
+      doc.setFont('helvetica','bold');doc.text(orderId(i),m+17,21);
+      doc.setDrawColor(190);doc.line(m+3,24,W-m-3,24);
+      let y=31;
+      doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Kepada:',m+3,y);doc.text('Dari:',53,y);
+      y+=6;doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text(doc.splitTextToSize(r.name,42),m+3,y);doc.text('CREATOR CENTER ID',53,y);
+      y+=5;doc.setFont('helvetica','normal');doc.setFontSize(9);
+      let leftY=drawWrapped(doc,r.address,m+3,y,42,9,4.2);leftY=drawWrapped(doc,'Telp: '+r.wa,m+3,leftY+1,42,8.5,4);
+      let rightY=drawWrapped(doc,'CITRA ELOK RESIDENCE, Jalan Bukit No. 1, Cimanggis, Depok, Jawa Barat',53,y,41,8.5,4);
+      rightY=drawWrapped(doc,'Telp: 6285179856507',53,rightY+1,41,8.5,4);
+      doc.setDrawColor(130);doc.setLineDashPattern([1,1],0);doc.line(m+3,H-13,W-m-3,H-13);doc.setLineDashPattern([],0);
+      doc.setFontSize(7.5);doc.text('CREATOR CENTER ID — PENGIRIMAN',m+3,H-8);doc.setFont('helvetica','bold');doc.text('Total Produk: 1 pcs',W-m-3,H-8,{align:'right'});
+    });
+    const stamp=new Date();const fileDate=`${stamp.getFullYear()}${String(stamp.getMonth()+1).padStart(2,'0')}${String(stamp.getDate()).padStart(2,'0')}`;
+    doc.save(`surat-jalan-10x15-${fileDate}.pdf`);$('status').textContent=`PDF ${recipients.length} surat jalan (100 × 150 mm) berhasil dibuat.`;
+  }
+  $('printBtn').onclick=generatePDF;
   render();
 })();
 </script>
